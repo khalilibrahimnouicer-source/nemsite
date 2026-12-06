@@ -1,0 +1,2 @@
+U²-Net-p by Xuebin Qin et al. (Apache-2.0), ONNX build from rembg (MIT); weights SHA256 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8.
+ONNX runtime web v1.22.0 (MIT).

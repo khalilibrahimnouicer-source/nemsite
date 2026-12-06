@@ -1,0 +1,62 @@
+/* YNR interface: the same hierarchy for calls to action on the garage, catalogue and vehicle details. */
+.yd-home,.yv-page,.yn-dialog-inner,.yn-dialog-backdrop,.cart-fab{
+  --yal-ink:#f7fbff;--yal-blue:#0649af;--yal-blue-low:#062b70;--yal-edge:#658bc0;--yal-glow:#4f9dff;--yal-panel:#0a1525;--yal-radius:8px;
+}
+.yd-home .ng-head h1.ynr-wordmark{display:flex;align-items:baseline;gap:0;flex-wrap:wrap;font-family:Manrope,'DM Sans',system-ui,sans-serif;font-size:clamp(4.24rem,11.3vw,10rem);font-weight:850;line-height:.77;letter-spacing:-.088em;color:#f5f8fe;text-shadow:0 6px 26px #020711b0}
+.yd-home .ng-head h1.ynr-wordmark .ynr-letter{background:linear-gradient(180deg,#9dd0ff,#4e9bff 53%,#3265c8);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.yd-home .ng-head h1.ynr-wordmark small{font-size:.23em;font-weight:850;letter-spacing:.23em;color:#ebf3ff;text-transform:uppercase;margin-inline-start:.62em;text-shadow:0 2px 6px #000;white-space:nowrap;line-height:1}
+.yd-home .ng-head .yd-subtitle{margin-top:19px;color:#e5effe}
+.yd-home .ng-hud{color:#dcecff;letter-spacing:.11em}
+.yd-home .ng-hud span{background:#75b5ff}
+.yd-home .ng button.ng-link,
+.yd-home .yd-primary,
+.yv-page .yv-primary,
+.yn-request-modal .wide-btn,
+.yn-cart-sheet .yn-group-submit,
+.cart-fab.yn-cart-fab,
+.confirmation-modal .btn{
+  background:linear-gradient(145deg,#0757c4 0%,#0643a1 62%,#062f82 100%);
+  border:1px solid #639de1;
+  border-radius:8px;
+  color:#f8fbff;
+  box-shadow:inset 0 1px #badcff32,0 6px 16px #04133272;
+  font-weight:800;
+  letter-spacing:.005em;
+  transition:background .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.yd-home .ng button.ng-link:hover,
+.yd-home .yd-primary:hover,
+.yv-page .yv-primary:hover,
+.yn-request-modal .wide-btn:hover:not(:disabled),
+.yn-cart-sheet .yn-group-submit:hover:not(:disabled),
+.cart-fab.yn-cart-fab:hover{
+  background:linear-gradient(145deg,#0964d7,#084daa 64%,#073481);
+  border-color:#a1cfff;box-shadow:inset 0 1px #d8ebff58,0 6px 19px #0747988d;
+}
+.yd-home .ng .ng-link{min-height:44px}
+.yd-home .yd-primary,.yv-page .yv-primary{min-height:46px}
+.yd-home .ng .ng-skip,.yd-home .yd-secondary,.yv-page .yv-options a,
+.yd-home .yd-card-actions .yn-add,.yv-page .yv-options .yn-add,
+.yd-home .header-wa,.yv-page .yv-back,.yv-page .yv-nav-wa{
+  background:#091728ed;border-color:#6292c381;border-radius:8px;color:#eaf4ff;
+  box-shadow:inset 0 1px #c9e8ff15;transition:background .16s ease,border-color .16s ease
+}
+.yd-home .ng .ng-skip:hover,.yd-home .yd-secondary:hover,.yv-page .yv-options a:hover,
+.yd-home .yd-card-actions .yn-add:hover,.yv-page .yv-options .yn-add:hover,
+.yd-home .header-wa:hover,.yv-page .yv-back:hover,.yv-page .yv-nav-wa:hover{
+  background:#142c48;border-color:#91bfef;color:#fff
+}
+.yd-home .ng .ng-pager button,
+.yd-home .yd-fleet-nav button,
+.yv-page .yv-photo-arrow{border-radius:50%;background:#0b1524eb;border-color:#6293ca93;color:#ebf5ff;box-shadow:inset 0 1px #d5eaff17}
+.yd-home .ng .ng-pager button:not([aria-disabled=true]):hover,
+.yd-home .yd-fleet-nav button:not(:disabled):hover,
+.yv-page .yv-photo-arrow:not(:disabled):hover{background:#15375e;border-color:#9fcaff}
+.yd-home .ng .ng-facts{color:#c6e0ff;text-decoration-color:#8ebdf5}
+.cart-fab.yn-cart-fab{border-radius:999px}
+.cart-fab.yn-cart-fab strong{background:#f0f7ff;color:#092451}
+body :is(.yd-primary,.ng-link,.ng-skip,.yv-primary,.yn-cart-fab,.yv-photo-arrow,.yn-add,.yd-secondary):focus-visible{outline:2px solid #badaff;outline-offset:3px}
+.yn-request-modal .wide-btn:disabled{background:#22344d;border-color:#6b86ac;color:#f0f5ff;box-shadow:none}
+@media(max-width:660px){.yd-home .ng-head h1.ynr-wordmark{font-size:clamp(3.9rem,17vw,6.2rem)}.yd-home .ng-head h1.ynr-wordmark small{font-size:.22em}.yd-home .ng-head .yd-subtitle{margin-top:12px}.yd-home .ng .ng-skip,.yd-home .ng .ng-link{letter-spacing:0}}
+@media(max-height:500px) and (orientation:landscape){.yd-home .ng-head h1.ynr-wordmark{font-size:clamp(2.7rem,8vw,5rem)}.yd-home .ng-head .yd-subtitle{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){.yd-home :is(button,a),.yv-page :is(button,a){transition:none!important}}

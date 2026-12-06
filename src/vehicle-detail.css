@@ -1,0 +1,37 @@
+.yv-page.product-page{--yv-ice:#b1daff;--yv-muted:#c6d6e8;--yv-line:#628ab366;position:relative;isolation:isolate;overflow:clip;min-height:100vh;background:#050914;color:#eef6ff;font-family:'DM Sans',system-ui,sans-serif}
+.yv-garage{position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#040a17aa 0%,#060d18b9 57%,#050914 100%),linear-gradient(90deg,#030715bc,transparent 58%,#04091466),url('/night-garage/garage-v6.webp') center 53%/cover no-repeat}
+.yv-page.product-page>.yv-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;height:76px;padding:0 clamp(16px,5vw,86px);background:#070d19e8;border-bottom:1px solid var(--yv-line)}
+.yv-nav .logo{display:block;width:52px;height:52px;object-fit:contain}
+.yv-back,.yv-nav-wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 13px;border:1px solid var(--yv-line);border-radius:5px;color:#edf6ff;text-decoration:none;background:#071528a3;font-size:.87rem;font-weight:700}
+.yv-back:hover,.yv-nav-wa:hover,.yv-options a:hover{border-color:var(--yv-ice);background:#152c49}
+.yv-preview{margin:0;padding:7px 10px;text-align:center;background:#102d4bbe;color:#e3efff;font-size:.78rem;line-height:1.35}
+.yv-wrap{width:min(1360px,100%);margin:0 auto;padding:clamp(28px,5.5vw,76px) clamp(18px,5.5vw,88px) max(env(safe-area-inset-bottom),100px)}
+.yv-heading{margin:0 0 clamp(24px,3vw,48px)}
+.yv-kicker{margin:0 0 11px;font:700 .77rem/1.35 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.13em;color:#d0e7fd}.yv-kicker span,.yv-heading h1 span{color:var(--yv-ice)}
+.yv-heading h1{margin:0;color:#f2f7ff;font:900 clamp(2.6rem,6.6vw,6.2rem)/.95 'DM Sans',system-ui,sans-serif;letter-spacing:-.071em;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 4px 21px #0008}
+.yv-location{margin:12px 0 0;color:#d3dfee;font-size:1rem}
+.yv-grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(270px,.82fr);gap:clamp(14px,3vw,45px);align-items:start}
+.yv-gallery,.yv-booking{min-width:0}
+.yv-view{position:relative;display:grid;place-items:center;aspect-ratio:4/3;width:100%;isolation:isolate;overflow:hidden;border:1px solid #769cc26b;border-radius:10px;background:radial-gradient(ellipse at 50% 28%,#172c45,#070e1bea 78%);box-shadow:0 18px 40px #0005;touch-action:pan-y pinch-zoom}
+.yv-view .yv-main-photo{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;position:absolute;inset:0}
+.yv-missing{display:flex;align-items:center;gap:10px;color:var(--yv-muted);text-align:center;padding:15px}
+.yv-photo-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;color:#f2f8ff;background:#061322e8;border:1px solid #6e9fcf99;border-radius:6px;cursor:pointer}
+.yv-photo-arrow:disabled{opacity:.42;cursor:default}.yv-photo-arrow:not(:disabled):hover{background:#193855;border-color:#a9d8ff}
+.yv-photo-prev{left:10px}.yv-photo-next{right:10px}
+.yv-counter{position:absolute;z-index:2;bottom:10px;left:50%;transform:translateX(-50%);padding:5px 9px;border:1px solid var(--yv-line);border-radius:5px;background:#061222eb;color:#f4f9ff;font:700 .77rem ui-monospace,Menlo,monospace;white-space:nowrap;pointer-events:none}
+.yv-thumbnails{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:5px 3px 7px;margin:9px -3px 0;scrollbar-width:thin;scrollbar-color:#658bb5 #0b1420;overscroll-behavior-inline:contain}
+.yv-thumbnails button{position:relative;flex:0 0 clamp(62px,8vw,101px);aspect-ratio:4/3;padding:0;display:grid;place-items:center;border:1px solid var(--yv-line);border-radius:5px;background:#091425;color:white;cursor:pointer}
+.yv-thumbnails button[aria-pressed=true]{border-color:#b9dfff;box-shadow:0 0 0 1px #8acbff}.yv-thumbnails img{width:100%;height:100%;object-fit:contain;border-radius:4px;position:absolute;inset:0}.yv-thumbnails button>span{position:absolute;bottom:4px;left:4px;background:#020916ed;padding:1px 5px;border-radius:3px;font-size:.69rem}
+.yv-booking{padding:clamp(16px,2.1vw,30px);border:1px solid #7ba7d568;border-radius:10px;background:linear-gradient(145deg,#15283fed,#080f1bee 68%);box-shadow:0 18px 40px #0004}
+.yv-booking h2,.yv-description h2{margin:0 0 14px;font-weight:900;color:#f3f8ff;font-size:clamp(1.45rem,2.5vw,2.25rem);line-height:1.05;letter-spacing:-.045em}
+.yv-booking .price-display{margin:0 0 12px;max-width:100%;flex-wrap:wrap}.yv-booking .price-display strong{color:var(--yv-ice);line-height:1.1}.yv-booking .price-display span{color:var(--yv-muted)}
+.yv-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.yv-rates div{min-width:0;padding:8px 9px;background:#070f1c99;border:1px solid #6d9cd54a;border-radius:5px}.yv-rates dt{font-size:.77rem;color:var(--yv-muted)}.yv-rates dd{margin:5px 0 0;color:white;font-size:1rem;font-weight:800;overflow-wrap:anywhere}
+.yv-deposit{margin:0 0 12px;padding:9px 0;display:flex;gap:10px;justify-content:space-between;color:var(--yv-muted);border-top:1px solid var(--yv-line);border-bottom:1px solid var(--yv-line);font-size:.9rem}.yv-deposit strong{color:#f5f9ff}
+.yv-primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;padding:10px 11px;border:1px solid #b1daff;border-radius:5px;background:#b1daff;color:#061227;font-size:.95rem;font-weight:850;cursor:pointer}
+.yv-primary:hover{background:#e2f1ff}.yv-reassure{margin:8px 0 0;color:var(--yv-muted);text-align:center;font-size:.77rem}
+.yv-options{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap;margin-top:12px}.yv-options>*{flex:1 1 124px;min-height:43px}.yv-options a{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px;border:1px solid var(--yv-line);border-radius:6px;background:#0b1528;color:#e4f2ff;font-weight:700;font-size:.8rem;text-decoration:none}
+.yv-description{max-width:78ch;margin-top:clamp(30px,5vw,65px);padding-top:24px;border-top:1px solid var(--yv-line)}.yv-description>p:last-child{white-space:pre-line;line-height:1.7;color:#d4e0ef;margin:0;font-size:1rem}
+.yv-page :is(a,button):focus-visible{outline:2px solid #c1e0ff;outline-offset:3px}
+@media(max-width:740px){.yv-page.product-page>.yv-nav{height:61px}.yv-nav .logo{width:42px;height:42px}.yv-back,.yv-nav-wa{padding:6px 8px;min-height:40px}.yv-garage{background-position:center,center,50% 50%}.yv-grid{grid-template-columns:minmax(0,1fr);gap:19px}.yv-heading{margin-bottom:20px}.yv-view{border-radius:7px}.yv-wrap{padding-inline:13px}.yv-heading h1{font-size:clamp(2.3rem,9vw,4.2rem)}.yv-kicker{font-size:.71rem}.yv-location{font-size:.89rem}.yv-photo-prev{left:6px}.yv-photo-next{right:6px}.yv-booking{padding:14px}.yv-booking .price-display strong{font-size:clamp(1.6rem,7.3vw,2.7rem)}}
+@media(max-width:350px){.yv-nav-wa{font-size:0;min-width:40px;gap:0}.yv-nav-wa svg{width:19px;height:19px}.yv-rates dt{font-size:.71rem}.yv-nav .yv-back{font-size:.8rem}.yv-wrap{padding-inline:10px}}

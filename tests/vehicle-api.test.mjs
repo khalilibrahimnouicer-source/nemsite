@@ -74,6 +74,18 @@ test('API: login, archive, hidden listing, restore, guarded permanent deletion a
   assert.equal((await req('/api/sale-lab')).body.orders.length,1)
   assert.equal(await fs.readFile(file,'utf8'),unchanged)
 
+  // A cutout supplements the original gallery and is invalidated on a main-photo change.
+  const source='https://example.test/photo-b.jpg'
+  const cutout={source,url:'/api/media/vehicles/showroom/2b945b60-ed10-45fb-89a6-68f598fc0411.webp',width:900,height:410}
+  response=await req('/api/vehicles/test-b',{method:'PATCH',body:JSON.stringify({photos:[source],showroomCutout:cutout})})
+  assert.equal(response.status,200)
+  assert.deepEqual(response.body.showroomCutout,cutout)
+  assert.deepEqual(response.body.photos,[source])
+  response=await req('/api/vehicles/test-b',{method:'PATCH',body:JSON.stringify({photos:['https://example.test/photo-b-new.jpg']})})
+  assert.equal(response.status,200)
+  assert.equal(response.body.showroomCutout,undefined)
+  await req('/api/vehicles/test-b',{method:'PATCH',body:JSON.stringify({photos:[source]})})
+
   // Regression: the live store once had a featuredPhoto that had already
   // been removed from photos. Neither APIs nor galleries must resurrect it.
   response = await req('/api/public')

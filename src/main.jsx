@@ -2,42 +2,107 @@ import React,{useEffect,useMemo,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Archive,RotateCcw,ArrowUpRight,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,Eye,EyeOff,ImagePlus,LogIn,LogOut,Menu,MessageCircle,Plus,Settings,ShieldCheck,Trash2,X} from 'lucide-react'
 import './styles.css'
+import NightGarage from './NightGarage'
+import {DescentBackdrop,GalleryDeck,BookingLevel,ContactLevel} from './SiteDescent'
+import {previewMode, previewApi} from './previewApi'
 import ReservationForm from './ReservationForm'
+import VehicleDetailGallery from './VehicleDetailGallery'
 import {FleetOrder,SaleLab} from './FleetTools'
 import { AddToCart, CartWidget, MotionDialog } from './CartAndDialog'
-import { ScrollFleet, useVehicleScroll } from './ScrollFleet'
+import './scroll-fleet.css'
+import './ynr-brand.css'
+import {sameGarageSource, curatedGarageSource} from './showroom-source'
 
 const WA='https://wa.me/33746389931',PHONE='07 46 38 99 31'
-async function api(path,options={}){const r=await fetch('/api'+path,{credentials:'include',cache:'no-store',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||`Erreur ${r.status}`);return d}
+async function api(path,options={}){if(previewMode)return previewApi(path,options);const r=await fetch('/api'+path,{credentials:'include',cache:'no-store',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||`Erreur ${r.status}`);return d}
 function Logo(){return <img className="logo" src="/ynr-luxury-new.jpg" alt="YNR Location — YNR Luxury, location de voitures de luxe"/>}
 function normalizeClientStore(value){const source=value&&typeof value==='object'?value:{};return {settings:source.settings&&typeof source.settings==='object'?source.settings:{},vehicles:Array.isArray(source.vehicles)?source.vehicles:[],requests:Array.isArray(source.requests)?source.requests:[],blocked:Array.isArray(source.blocked)?source.blocked:[]}}
 function formatPricing(vehicle){const p=vehicle?.pricing||{};const discount=Math.max(0,Number(p.discount)||0);const base=Number(p.weekday24h??vehicle?.price)||0;const final=Math.round(base*(1-discount/100));return {base,final,discount,weekend48h:Number(p.weekend48h)||base*2,weekend72h:Number(p.weekend72h)||base*3,week7d:Number(p.week7d)||base*7,month30d:Number(p.month30d)||base*30}}
 function isPriceVisible(vehicle,key){return vehicle?.visiblePrices?.[key]!==false}function PriceDisplay({vehicle,compact=false}){const p=formatPricing(vehicle);if(!isPriceVisible(vehicle,'weekday24h'))return null;return <div className="price-display"><strong>{p.final} €</strong>{p.discount>0&&<><del>{p.base} €</del><small>-{p.discount}%</small></>}{!compact&&<span>/ 24h semaine</span>}</div>}
-function App(){if(location.pathname.startsWith('/admin'))return <Admin/>;const productMatch=location.pathname.match(/^\/vehicle\/([^/]+)/);return <><CartWidget renderCheckout={(items,onClose,onSent)=><RequestModal vehicles={items} onClose={onClose} onSent={onSent}/>} renderConfirmation={()=><ConfirmationModal/>}/>{productMatch?<ProductPage id={decodeURIComponent(productMatch[1])}/>:<Public/>}</>}
-function ProductPage({id}){const [sent,setSent]=useState(false),[vehicle,setVehicle]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(null),[galleryIndex,setGalleryIndex]=useState(0);useEffect(()=>{api(`/vehicles/${encodeURIComponent(id)}`).then(setVehicle).catch(async error=>{try{const catalog=await api('/public');const match=(catalog.vehicles||[]).find(item=>String(item.id)===String(id));if(match)return setVehicle(match)}catch{}setError(error.message)}).finally(()=>setLoading(false))},[id]);
-  useEffect(() => {
-    if (!vehicle) return
-    function openReservation() {
-      if (location.hash !== '#reservation') return
+const CutoutPreview=React.lazy(()=>import('./CutoutPreview'))
+function App(){if(previewMode&&location.pathname.startsWith('/detourage'))return <React.Suspense fallback={<p>Chargement…</p>}><CutoutPreview/></React.Suspense>;if(location.pathname.startsWith('/admin'))return <Admin/>;const productMatch=location.pathname.match(/^\/vehicle\/([^/]+)/);return <><CartWidget renderCheckout={(items,onClose,onSent)=><RequestModal vehicles={items} onClose={onClose} onSent={onSent}/>} renderConfirmation={()=><ConfirmationModal/>}/>{productMatch?<ProductPage id={decodeURIComponent(productMatch[1])}/>:<Public/>}</>}
+const vehicleRates=[['weekend48h','48 h week-end'],['weekend72h','72 h week-end'],['week7d','7 jours'],['month30d','30 jours']]
+function ProductPage({id}){
+  const [sent,setSent]=useState(false),[vehicle,setVehicle]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(null)
+  useEffect(()=>{
+    let live=true
+    setLoading(true);setError('');setVehicle(null)
+    async function load(){
+      try{
+        const result=await api('/vehicles/'+encodeURIComponent(id))
+        if(live)setVehicle(result)
+      }catch(e){
+        let match
+        try{
+          const catalog=await api('/public')
+          match=(catalog.vehicles||[]).find(item=>String(item.id)===String(id))
+        }catch{}
+        if(live){if(match)setVehicle(match);else setError(e.message)}
+      }finally{if(live)setLoading(false)}
+    }
+    load()
+    return()=>{live=false}
+  },[id])
+  useEffect(()=>{
+    if(!vehicle)return
+    function openReservation(){
+      if(location.hash!=='#reservation')return
       setSelected(vehicle)
-      history.replaceState(history.state, '', location.pathname + location.search)
+      history.replaceState(history.state,'',location.pathname+location.search)
     }
     openReservation()
-    window.addEventListener('hashchange', openReservation)
-    return () => window.removeEventListener('hashchange', openReservation)
-  }, [vehicle])
-  if(sent)return <ConfirmationModal/>;if(loading)return <div className="product-page"><p>Chargement de la fiche…</p></div>;if(error||!vehicle)return <div className="product-page"><a className="ghost" href="/">← Retour à la flotte</a><h1>Véhicule indisponible</h1><p className="form-error">{error||'Cette fiche n’existe plus.'}</p></div>;const pricing=formatPricing(vehicle);const galleryPhotos=(vehicle.photos||[]).filter((photo,index,all)=>photo&&all.indexOf(photo)===index);return <div className="product-page"><header><a href="/"><Logo/></a><a className="ghost" href="/">← Retour à la flotte</a></header><main className="product-layout"><div className="product-gallery-wrap"><div className="product-gallery" aria-label={`Photos de ${vehicle.name}`}><div className="product-gallery-track" style={{transform:`translateX(-${galleryIndex*100}%)`}}>{galleryPhotos.map((photo,index)=><img key={`${photo}-${index}`} src={photo} alt={`${vehicle.name} — photo ${index+1}`} loading={index===0?"eager":"lazy"} decoding="async"/>)}</div></div>{galleryPhotos.length>1&&<><button className="gallery-arrow gallery-prev" type="button" aria-label="Photo précédente" onClick={()=>setGalleryIndex(index=>Math.max(0,index-1))}><ChevronLeft size={18}/></button><button className="gallery-arrow gallery-next" type="button" aria-label="Photo suivante" onClick={()=>setGalleryIndex(index=>Math.min(galleryPhotos.length-1,index+1))}><ChevronRight size={18}/></button><div className="gallery-dots">{galleryPhotos.map((_,index)=><button type="button" key={index} aria-label={`Afficher la photo ${index+1}`} className={index===galleryIndex?'active':''} onClick={()=>setGalleryIndex(index)}/>)}</div></>}</div><article className="product-copy"><AddToCart vehicle={vehicle}/><p className="eyebrow">{vehicle.category||'VÉHICULE PREMIUM'}</p><h1>{vehicle.name}</h1><p className="product-description">{vehicle.description||'Un véhicule premium sélectionné pour offrir une expérience de conduite exceptionnelle.'}</p><PriceDisplay vehicle={vehicle}/><div className="product-prices">{isPriceVisible(vehicle,'weekend48h')&&<div><span>48h week-end</span><strong>{pricing.weekend48h} €</strong></div>}{isPriceVisible(vehicle,'weekend72h')&&<div><span>72h week-end</span><strong>{pricing.weekend72h} €</strong></div>}{isPriceVisible(vehicle,'week7d')&&<div><span>7 jours</span><strong>{pricing.week7d} €</strong></div>}{isPriceVisible(vehicle,'month30d')&&<div><span>30 jours</span><strong>{pricing.month30d} €</strong></div>}</div>{vehicle.deposit>0&&isPriceVisible(vehicle,'deposit')&&<p className="deposit">Caution : {vehicle.deposit} €</p>}<button className="btn" onClick={()=>setSelected(vehicle)}>Demander ce véhicule <ArrowUpRight size={17}/></button></article></main>{selected&&<RequestModal vehicle={selected} onClose={()=>setSelected(null)} onSent={()=>{setSelected(null);setSent(true)}}/>}</div>}
+    window.addEventListener('hashchange',openReservation)
+    return()=>window.removeEventListener('hashchange',openReservation)
+  },[vehicle])
+  if(sent)return <ConfirmationModal/>
+  const pricing=vehicle?formatPricing(vehicle):null
+  const rates=vehicle?vehicleRates.filter(([key])=>isPriceVisible(vehicle,key)):[]
+  const photos=Array.isArray(vehicle?.photos)?[...new Set(vehicle.photos.filter(Boolean))]:[]
+  const deposit=vehicle?.deposit>0&&isPriceVisible(vehicle,'deposit')
+  return <div className="product-page yv-page">
+    <div className="yv-garage" aria-hidden="true"/>
+    <header className="yv-nav">
+      <a href="/"><Logo/></a><a href="/#fleet" className="yv-back"><ChevronLeft size={18} aria-hidden="true"/> Retour à la flotte</a>
+      <a href={WA} className="yv-nav-wa" target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true"/> WhatsApp</a>
+    </header>
+    {previewMode&&<p className="yv-preview">Aperçu privé · aucune demande réelle ne sera envoyée</p>}
+    {loading?<main className="yv-wrap"><p role="status">Chargement de la fiche…</p></main>
+      :error||!vehicle?<main className="yv-wrap"><h1>Véhicule indisponible</h1><p role="status">{error||'Cette fiche n’existe plus.'}</p><a className="yv-back" href="/#fleet">Voir la flotte</a></main>
+      :<main className="yv-wrap">
+        <div className="yv-heading">
+          <p className="yv-kicker">COLLECTION YNR <span>·</span> {vehicle.category||'VÉHICULE PREMIUM'}</p>
+          <h1>{vehicle.name}<span aria-hidden="true">.</span></h1>
+          <p className="yv-location">Location en Île-de-France</p>
+        </div>
+        <div className="yv-grid">
+          <VehicleDetailGallery key={id} photos={photos} name={vehicle.name}/>
+          <aside className="yv-booking" aria-labelledby="yv-reserve-title">
+            <p className="yv-kicker">RÉSERVATION YNR</p>
+            <h2 id="yv-reserve-title">Tarifs et conditions</h2>
+            <PriceDisplay vehicle={vehicle}/>
+            {rates.length>0&&<dl className="yv-rates">{rates.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{pricing[key]} €</dd></div>)}</dl>}
+            {deposit&&<p className="yv-deposit"><span>Caution</span><strong>{vehicle.deposit} €</strong></p>}
+            <button type="button" className="yv-primary" onClick={()=>setSelected(vehicle)}>Demander ce véhicule <ArrowUpRight size={17} aria-hidden="true"/></button>
+            <p className="yv-reassure">Sans engagement ni paiement en ligne.</p>
+            <div className="yv-options"><AddToCart vehicle={vehicle}/><a href={WA} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true"/> Parler à YNR</a></div>
+          </aside>
+        </div>
+        <article className="yv-description"><p className="yv-kicker">LE VÉHICULE</p><h2>À propos de ce modèle</h2><p>{vehicle.description||'Un véhicule premium sélectionné pour offrir une expérience de conduite exceptionnelle.'}</p></article>
+      </main>}
+    {selected&&<RequestModal vehicle={selected} onClose={()=>setSelected(null)} onSent={()=>{setSelected(null);setSent(true)}}/>}
+  </div>
+}
 function ConfirmationModal() {
   const finish = () => { location.href='/#fleet' }
   return <MotionDialog variant="success" titleId="confirmation-title" onClose={finish}>{() =>
     <div className="modal confirmation-modal"><div className="confirmation-icon"><Check size={42}/></div>
-      <h2 id="confirmation-title">Demande reçue</h2>
-      <p>YNR vous recontactera par e-mail ou par téléphone pour confirmer les disponibilités.</p>
+      <h2 id="confirmation-title">{previewMode?"Simulation terminée":"Demande reçue"}</h2>
+      <p>{previewMode?"Aucune donnée ni aucun justificatif n’a été envoyé.":"YNR vous recontactera par e-mail ou par téléphone pour confirmer les disponibilités."}</p>
       <button className="btn" onClick={finish}>Retourner à la flotte</button>
     </div>}
   </MotionDialog>
 }
-function Public(){const [data,setData]=useState({settings:{},vehicles:[]}),[loading,setLoading]=useState(true),[selected,setSelected]=useState(null),[menu,setMenu]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState('');useEffect(()=>{api('/public').then(result=>setData(result&&typeof result==='object'?result:{settings:{},vehicles:[]})).catch(e=>{setError(e.message);setData({settings:{},vehicles:[]})}).finally(()=>setLoading(false))},[]);const vehicles=Array.isArray(data?.vehicles)?data.vehicles:[];const [sort,setSort]=useState('manual');const [direction,setDirection]=useState('asc');const sortedVehicles=useMemo(()=>[...vehicles].sort((a,b)=>{if(sort==='manual')return 0;if(sort==='price')return (Number(a.price||0)-Number(b.price||0))*(direction==='asc'?1:-1);if(sort==='name')return String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'})*(direction==='asc'?1:-1);return (new Date(b.createdAt||b.updatedAt||0)-new Date(a.createdAt||a.updatedAt||0))*(direction==='asc'?1:-1)}),[vehicles,sort,direction]);const page = useVehicleScroll(sortedVehicles);const featured=vehicles.find(v=>v.featured&&v.photos?.[0])||vehicles.find(v=>v.photos?.[0])||vehicles[0];if(sent)return <ConfirmationModal/>;return <div ref={page} className="public classic-scroll"><header><a href="#top"><Logo/></a><nav id="site-navigation" aria-label="Navigation principale" className={menu?'open':''}><a href="#fleet" onClick={()=>setMenu(false)}>La flotte</a><a href="#experience" onClick={()=>setMenu(false)}>L'expérience</a><a href="#process" onClick={()=>setMenu(false)}>Comment ça marche</a><a href="#contact" onClick={()=>setMenu(false)}>Contact</a></nav><a className="header-wa" href={WA} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a><button className="menu-btn" type="button" aria-label={menu?"Fermer le menu de navigation":"Ouvrir le menu de navigation"} aria-expanded={menu} aria-controls="site-navigation" onClick={()=>setMenu(!menu)}>{menu?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button></header><main id="top"><section className="hero"><div className="hero-copy"><p className="eyebrow">YNR LOCATION · YNR LUXURY</p><h1>Location de voitures de <i>luxe.</i></h1><p className="lead">Découvrez nos véhicules en Île-de-France. Faites défiler la flotte pour consulter les photos, les tarifs et choisir vos dates.</p><div className="actions"><a className="btn" href="#fleet">Découvrir la flotte <ArrowUpRight size={17}/></a><a className="ghost" href={WA} target="_blank" rel="noreferrer">Parler à YNR <MessageCircle size={17}/></a></div><div className="hero-meta"><span>ÎLE-DE-FRANCE</span><span>•</span><a href={`tel:${PHONE.replaceAll(' ','')}`}>{PHONE}</a></div></div><div className="hero-image" data-car-motion>{featured?.photos?.[0]?<img src={featured.photos[0]} alt={featured.name} loading="eager" fetchPriority="high" decoding="async"/>:<div className="image-fallback"><Logo/></div>}<div className="hero-card"><span>À LA UNE</span><strong>{featured?.name||'Votre prochaine voiture'}</strong><small>{featured?.category||'Véhicule premium'} {featured?.price&&isPriceVisible(featured,'weekday24h')?`· ${featured.price} € / jour`:''}</small></div></div></section><section id="fleet" className="fleet"><div className="section-head"><div><p className="eyebrow">LA FLOTTE</p><h2>Nos <i>véhicules.</i></h2></div><span>{vehicles.length.toString().padStart(2,'0')} véhicules</span></div><div className="catalog-sort" aria-label="Trier les véhicules"><label htmlFor="vehicle-sort">Trier par</label><select id="vehicle-sort" value={sort} onChange={e=>setSort(e.target.value)}><option value="manual">Sélection YNR</option><option value="recent">Nouveautés</option><option value="price">Prix</option><option value="name">Nom</option></select><button type="button" disabled={sort==='manual'} onClick={()=>setDirection(current=>current==='asc'?'desc':'asc')} aria-label={direction==='asc'?'Ordre croissant':'Ordre décroissant'}>{direction==='asc'?'↑':'↓'}</button></div>{error&&<div className="notice">{error}</div>}{loading?<div className="skeleton-grid"><div/><div/></div>:vehicles.length?<ScrollFleet vehicles={sortedVehicles} formatPricing={formatPricing}/>:<div className="empty-state">La flotte est en cours de mise à jour.<br/><a href={WA} target="_blank" rel="noreferrer">Contactez-nous sur WhatsApp.</a></div>}</section><section id="experience" className="experience"><div className="exp-photo"><div><span>YNR</span><strong>MOVE<br/><i>DIFFERENT.</i></strong></div></div><div className="exp-copy"><p className="eyebrow">03 · L'EXPÉRIENCE</p><h2>Tout est pensé pour que <i>vous profitiez</i> du trajet.</h2><div className="features"><div><span>01</span><h3>Sélection exigeante</h3><p>Des véhicules choisis pour leur style, leur confort et leur caractère.</p></div><div><span>02</span><h3>Contact direct</h3><p>Un interlocuteur réel, disponible sur WhatsApp pour avancer rapidement.</p></div><div><span>03</span><h3>Simple et transparent</h3><p>Pas de parcours inutile : vous choisissez, vous demandez, nous échangeons.</p></div></div></div></section><section id="process" className="process"><p className="eyebrow">04 · COMMENT ÇA MARCHE</p><h2>Trois étapes.<br/><i>Rien de plus.</i></h2><div className="steps"><div><span>01</span><h3>Choisissez</h3><p>Découvrez la flotte et sélectionnez le véhicule qui vous correspond.</p></div><div><span>02</span><h3>Demandez</h3><p>Envoyez vos dates et vos coordonnées. La demande ne vous engage pas.</p></div><div><span>03</span><h3>Échangez</h3><p>YNR vous contacte pour confirmer la disponibilité et les modalités.</p></div></div></section><section id="contact" className="contact"><div><p className="eyebrow">05 · CONTACT</p><h2>Prêt à<br/><i>partir ?</i></h2></div><div className="contact-card"><p>Une question, une disponibilité ou une demande précise ?</p><a href={WA} target="_blank" rel="noreferrer" className="btn">WhatsApp · {PHONE} <ArrowUpRight size={17}/></a><small>Réponse directe · Réservation sans paiement en ligne</small></div></section></main><footer id="footer"><div className="footer-social-intro"><p className="eyebrow">REJOIGNEZ-NOUS</p><h2>Suivez <i>YNR</i></h2><p>Suivez nos réseaux pour découvrir la flotte YNR et nos dernières actualités.</p></div><div className="footer-social-cards"><a className="footer-social-card instagram-card" href="https://www.instagram.com/ynr_location/" target="_blank" rel="noreferrer"><span className="social-logo instagram-logo"><img src="https://cdn.simpleicons.org/instagram/1579FF" alt="" loading="lazy"/></span><span className="social-copy"><small>INSTAGRAM</small><strong>Instagram</strong></span><span className="social-arrow">→</span></a><a className="footer-social-card snapchat-card" href="https://snapchat.com/t/TMt4xEoz" target="_blank" rel="noreferrer"><span className="social-logo snapchat-logo"><img src="https://cdn.simpleicons.org/snapchat/1579FF" alt="" loading="lazy"/></span><span className="social-copy"><small>SNAPCHAT</small><strong>Snapchat</strong></span><span className="social-arrow">→</span></a><a className="footer-social-card whatsapp-card" href={WA} target="_blank" rel="noreferrer"><span className="social-logo whatsapp-logo"><img src="https://cdn.simpleicons.org/whatsapp/1579FF" alt="" loading="lazy"/></span><span className="social-copy"><small>CONTACT DIRECT</small><strong>WhatsApp</strong></span><span className="social-arrow">→</span></a><a className="footer-social-card email-card" href="mailto:ynr.location@gmail.com"><span className="social-logo email-logo">✉</span><span className="social-copy"><small>ÉCRIVEZ-NOUS</small><strong>E-mail</strong></span><span className="social-arrow">→</span></a></div><div className="footer-bottom"><Logo/><span>© {new Date().getFullYear()} YNR Luxury · Location premium Île-de-France</span></div></footer>{selected&&<RequestModal vehicle={selected} onClose={()=>setSelected(null)} onSent={()=>{setSelected(null);setSent(true)}}/>}{sent&&<div className="toast"><Check size={16}/> Demande envoyée. YNR vous recontactera.</div>}</div>}
+function Public(){const [data,setData]=useState({settings:{},vehicles:[]}),[loading,setLoading]=useState(true),[selected,setSelected]=useState(null),[menu,setMenu]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState('');useEffect(()=>{api('/public').then(result=>setData(result&&typeof result==='object'?result:{settings:{},vehicles:[]})).catch(e=>{setError(e.message);setData({settings:{},vehicles:[]})}).finally(()=>setLoading(false))},[]);const vehicles=Array.isArray(data?.vehicles)?data.vehicles:[];const [sort,setSort]=useState('manual');const [direction,setDirection]=useState('asc');const sortedVehicles=useMemo(()=>[...vehicles].sort((a,b)=>{if(sort==='manual')return 0;if(sort==='price')return (Number(a.price||0)-Number(b.price||0))*(direction==='asc'?1:-1);if(sort==='name')return String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'})*(direction==='asc'?1:-1);return (new Date(b.createdAt||b.updatedAt||0)-new Date(a.createdAt||a.updatedAt||0))*(direction==='asc'?1:-1)}),[vehicles,sort,direction]);const featured=vehicles.find(v=>v.featured&&v.photos?.[0])||vehicles.find(v=>v.photos?.[0])||vehicles[0];const garageVehicles=featured?[featured,...vehicles.filter(v=>v.id!==featured.id)]:vehicles;if(sent)return <ConfirmationModal/>;return <div className="public classic-scroll yd-home"><DescentBackdrop/><header><a href="#top"><Logo/></a><nav id="site-navigation" aria-label="Navigation principale" className={menu?'open':''}><a href="#fleet" onClick={()=>setMenu(false)}>La flotte</a><a href="#garage" onClick={()=>setMenu(false)}>Showroom</a><a href="#process" onClick={()=>setMenu(false)}>Réserver</a><a href="#contact" onClick={()=>setMenu(false)}>Contact</a></nav><a className="header-wa" href={WA} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a><button className="menu-btn" type="button" aria-label={menu?"Fermer le menu de navigation":"Ouvrir le menu de navigation"} aria-expanded={menu} aria-controls="site-navigation" onClick={()=>setMenu(!menu)}>{menu?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button></header><main id="top">{previewMode&&<p className="ng-preview-tag">Aperçu privé · aucune demande réelle ne sera envoyée</p>}<NightGarage vehicles={garageVehicles} onReserve={setSelected} formatPricing={formatPricing} isPriceVisible={isPriceVisible}/><GalleryDeck onReserve={setSelected} vehicles={sortedVehicles} formatPricing={formatPricing} isPriceVisible={isPriceVisible} total={vehicles.length} loading={loading} error={error} sort={sort} setSort={setSort} direction={direction} setDirection={setDirection} whatsapp={data.settings?.whatsapp||WA}/><BookingLevel whatsapp={data.settings?.whatsapp||WA}/><ContactLevel settings={data.settings} whatsapp={data.settings?.whatsapp||WA} phone={data.settings?.phone||PHONE}/></main><footer id="footer"><div className="footer-social-intro"><p className="eyebrow">REJOIGNEZ-NOUS</p><h2>Suivez <i>YNR</i></h2><p>Suivez nos réseaux pour découvrir la flotte YNR et nos dernières actualités.</p></div><div className="footer-social-cards"><a className="footer-social-card instagram-card" href="https://www.instagram.com/ynr_location/" target="_blank" rel="noreferrer"><span className="social-logo instagram-logo"><img src="https://cdn.simpleicons.org/instagram/1579FF" alt="" loading="lazy"/></span><span className="social-copy"><small>INSTAGRAM</small><strong>Instagram</strong></span><span className="social-arrow">→</span></a><a className="footer-social-card snapchat-card" href="https://snapchat.com/t/TMt4xEoz" target="_blank" rel="noreferrer"><span className="social-logo snapchat-logo"><img src="https://cdn.simpleicons.org/snapchat/1579FF" alt="" loading="lazy"/></span><span className="social-copy"><small>SNAPCHAT</small><strong>Snapchat</strong></span><span className="social-arrow">→</span></a><a className="footer-social-card whatsapp-card" href={WA} target="_blank" rel="noreferrer"><span className="social-logo whatsapp-logo"><img src="https://cdn.simpleicons.org/whatsapp/1579FF" alt="" loading="lazy"/></span><span className="social-copy"><small>CONTACT DIRECT</small><strong>WhatsApp</strong></span><span className="social-arrow">→</span></a><a className="footer-social-card email-card" href="mailto:ynr.location@gmail.com"><span className="social-logo email-logo">✉</span><span className="social-copy"><small>ÉCRIVEZ-NOUS</small><strong>E-mail</strong></span><span className="social-arrow">→</span></a></div><div className="footer-bottom"><Logo/><span>© {new Date().getFullYear()} YNR Luxury · Location premium Île-de-France</span></div></footer>{selected&&<RequestModal vehicle={selected} onClose={()=>setSelected(null)} onSent={()=>{setSelected(null);setSent(true)}}/>}{sent&&<div className="toast"><Check size={16}/> Demande envoyée. YNR vous recontactera.</div>}</div>}
 function RequestModal({vehicle,vehicles,onClose,onSent}) {
   function prices(v) {
     const rates = formatPricing(v)
@@ -67,14 +132,27 @@ function VehicleAdmin({data,setData,archived=false}){
     if(workingId||busy)return
     setBusy(true);setNotice('')
     try{
-      const result=await api('/vehicles',{method:'POST',body:JSON.stringify(v)})
+      const source=v.photos?.[0]
+      let showroomCutout=source&&sameGarageSource(v.showroomCutout?.source,source)?v.showroomCutout:null
+      let cutoutFallback=false
+      if(source&&!showroomCutout&&!curatedGarageSource(v.id,source)){
+        setNotice('Préparation de la voiture pour le showroom…')
+        try{
+          const {makeShowroomCutout}=await import('./showroom-cutout')
+          const image=await makeShowroomCutout(source)
+          const upload=await api('/uploads',{method:'POST',body:JSON.stringify({data:image.data,purpose:'showroom'})})
+          showroomCutout={source,url:upload.url,width:image.width,height:image.height}
+        }catch{cutoutFallback=true}
+      }
+      setNotice('Enregistrement du véhicule…')
+      const result=await api('/vehicles',{method:'POST',body:JSON.stringify({...v,showroomCutout})})
       const refreshed=await reload()
       const saved=refreshed.vehicles.find(item=>item.id===result.id&&!item.archivedAt)
       if(!saved)throw new Error('Enregistrement non confirmé après actualisation.')
       const selectedPhotos=[...new Set((v.photos||[]).filter(Boolean))]
       if(JSON.stringify(saved.photos||[])!==JSON.stringify(selectedPhotos))throw new Error('Les photos enregistrées ne correspondent pas à votre sélection. Vérifiez avant de fermer.')
       setEditing(null)
-      setNotice(result.photoCleanupWarning?'Véhicule enregistré. Certaines anciennes photos restent dans le stockage.':'Véhicule enregistré et vérifié.')
+      setNotice(cutoutFallback?'Véhicule enregistré. Le showroom utilise la photo d’origine : le détourage n’a pas abouti.':'Véhicule enregistré et vérifié.'+(result.photoCleanupWarning?' Certaines anciennes photos restent dans le stockage.':''))
     }catch(error){setNotice('Enregistrement non confirmé : '+error.message)}
     finally{setBusy(false)}
   }

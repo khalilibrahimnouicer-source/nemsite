@@ -1,0 +1,42 @@
+.ng{--ng-blue:#a3d4ff;--ng-head:78px;--ng-screen:min(790px,calc(100svh - var(--ng-head) - 30px));height:calc(var(--ng-screen) + var(--laps)*42svh);position:relative;background:#060a11;color:#f5f8ff;isolation:isolate;width:100%;margin:0 auto}
+.ng .ng-stage{position:sticky;top:var(--ng-head);height:var(--ng-screen);overflow:hidden;isolation:isolate;min-height:0}
+.ng .ng-garage,.ng .ng-screen,.ng .ng-rail{position:absolute;inset:0;pointer-events:none}
+.ng .ng-garage{inset:-1.6%;transform:translate3d(var(--parallax,0px),0,0) scale(1.015);background:#09131f url('/night-garage/garage.webp') center 53%/cover no-repeat;z-index:-3}
+.ng .ng-screen{background:linear-gradient(180deg,#050912ba 0%,transparent 34%,transparent 66%,#03070ee6 100%),linear-gradient(90deg,#050a12b8 0%,transparent 51%);z-index:-2}
+.ng .ng-rail{transform:translate3d(var(--shift,0%),0,0);display:flex;z-index:-1}
+.ng .ng-slide{width:100%;min-width:100%;display:grid;place-items:end center;position:relative;padding:0 6vw clamp(110px,19%,169px)}
+.ng .ng-car{position:relative;width:min(73vw,910px);height:min(47svh,465px);object-fit:contain;object-position:center bottom;filter:brightness(.98) drop-shadow(0 10px 12px #000b);display:block}
+.ng .ng-original{width:min(69vw,750px);object-fit:contain;border-radius:12px;max-height:47svh}
+.ng .ng-shadow{position:absolute;bottom:clamp(99px,18%,159px);width:min(69vw,880px);height:8%;border-radius:50%;background:#000a;filter:blur(16px)}
+.ng .ng-hud,.ng-head>p,.ng-counter{font:700 .77rem/1.3 ui-monospace,Menlo,monospace;letter-spacing:.13em}
+.ng .ng-hud{position:absolute;top:25px;right:clamp(18px,5vw,70px);color:#e1efff;display:flex;align-items:center;gap:8px}.ng .ng-hud span{width:7px;height:7px;border-radius:50%;background:var(--ng-blue);box-shadow:0 0 16px #71baff}
+.ng .ng-head{position:absolute;top:clamp(34px,8%,70px);left:clamp(18px,5vw,70px);right:18px;text-shadow:0 4px 25px #000}
+.ng .ng-head>p{margin:0 0 11px;color:#c4e1fc}
+.ng .ng-head h2{color:#f4f8ff;font-size:clamp(2.6rem,7vw,7.4rem);line-height:.95;letter-spacing:-.075em;margin:0;font-weight:900}.ng-head h2 span,.ng-counter span{color:var(--ng-blue)}
+.ng .ng-bottom{display:flex;align-items:end;justify-content:space-between;gap:16px;position:absolute;left:clamp(18px,5vw,70px);right:clamp(18px,5vw,70px);bottom:24px;padding-top:12px;border-top:1px solid #a9d8ff75}
+.ng .ng-info{min-width:0;text-shadow:0 1px 5px #000}.ng .ng-model{font-size:clamp(1.1rem,2.4vw,2.05rem);font-weight:850;margin:3px 0;letter-spacing:-.02em;color:#f4f8ff;line-height:1.04}.ng .ng-detail{font-size:.875rem;color:#d4e4f8;margin:0;line-height:1.3}
+.ng .ng-actions,.ng .ng-pager{display:flex;gap:8px;align-items:center}.ng .ng-actions{flex-wrap:wrap;justify-content:end}
+.ng button,.ng .ng-link,.ng .ng-skip{border:1px solid #7297bd;background:#081829dc;color:#f3f8ff;border-radius:5px;padding:8px 13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;font:700 .85rem/1 Arial,sans-serif}
+.ng button{width:44px;padding:0;font-size:1.5rem;cursor:pointer}.ng button[aria-disabled=true]{opacity:.5;cursor:default}
+.ng .ng-link{background:#a5d5ff;color:#081427;border-color:#a5d5ff}
+.ng .ng-skip{background:#060d17e6}.ng :is(a,button):focus-visible{outline:2px solid #badaff;outline-offset:3px}
+.ng .ng-meter{position:absolute;bottom:0;left:0;right:0;height:2px;background:#1f3651}.ng .ng-meter span{display:block;background:var(--ng-blue);box-shadow:0 0 12px #52a6fc;height:100%}
+.ng-preview-tag{margin:0;padding:7px 12px;background:#0d2745;border-bottom:1px solid #31547c;text-align:center;color:#e1f1ff;font-size:.81rem;line-height:1.2}
+@media(max-width:700px){.ng{--ng-head:64px;--ng-screen:calc(88svh - var(--ng-head));height:calc(var(--ng-screen) + var(--laps)*38svh)}.ng .ng-hud{display:none}.ng .ng-head{top:22px}.ng .ng-head>p{font-size:.69rem;margin-bottom:8px}.ng .ng-garage{background-position:center 55%}.ng .ng-car{width:96vw;height:min(47svh,370px);max-width:680px}.ng .ng-slide{padding:0 0 clamp(144px,26%,185px)}.ng .ng-shadow{bottom:clamp(134px,25%,175px);width:80vw}.ng .ng-bottom{align-items:flex-start;flex-direction:column;gap:10px;bottom:15px}.ng .ng-actions{justify-content:start;flex-wrap:nowrap;gap:6px}.ng .ng-pager{gap:4px}.ng button,.ng .ng-link,.ng .ng-skip{padding-inline:9px}.ng button{width:40px;padding:0}.ng .ng-model{font-size:1.16rem}}
+@media(max-height:500px) and (orientation:landscape){.ng .ng-head h2{font-size:2.5rem}.ng .ng-head{top:18px}.ng .ng-slide{padding-bottom:80px}.ng .ng-shadow{bottom:75px}.ng .ng-car{height:45svh}.ng .ng-bottom{bottom:8px}}
+@media(prefers-reduced-motion:reduce){.ng{height:var(--ng-screen)}.ng .ng-stage{position:relative;top:0}.ng .ng-garage{transform:none}}
+.public.classic-scroll:has(.ng){overflow:clip}
+#fleet{scroll-margin-top:84px}
+/* The garage is a photographic plate, while the car and foreground light are separate planes. */
+.ng .ng-garage{inset:-12% -5%;transform:translate3d(0,var(--ng-wall-rise,0px),0) scale(var(--ng-zoom,1));transform-origin:50% 64%;will-change:transform}
+.ng .ng-floor-light{position:absolute;inset:auto -12% -12%;height:44%;z-index:-1;pointer-events:none;transform:translate3d(0,var(--ng-floor-rise,0px),0);background:radial-gradient(ellipse at 50% 52%,#51a7ff22 0%,#2175bc15 33%,transparent 66%);opacity:.62;will-change:transform}
+.ng .ng-rail{transform:translate3d(var(--shift,0%),var(--ng-car-rise,0px),0);will-change:transform}
+.ng .ng-vehicle{--ng-fit: min(45svh,430px);width:min(72vw,920px,calc(var(--ng-fit) * var(--ng-aspect)));position:relative;isolation:isolate}
+.ng .ng-vehicle .ng-car{position:relative;width:100%;height:auto;max-height:var(--ng-fit);object-fit:contain;filter:brightness(.98)}
+.ng .ng-vehicle .ng-original{width:100%;height:auto;max-height:var(--ng-fit)}
+.ng .ng-vehicle .ng-shadow{z-index:-1;pointer-events:none;bottom:-2%;left:5%;right:auto;width:90%;height:17%;border-radius:0;background:radial-gradient(ellipse at 68% 55%,#010307ed 0%,#01030799 16%,transparent 37%),radial-gradient(ellipse at 24% 53%,#010307e5 0%,#01030777 14%,transparent 35%),radial-gradient(ellipse at 48% 43%,#0007 0%,transparent 68%);filter:blur(clamp(2px,.55vw,8px))}
+.ng .ng-depth-rail{position:absolute;pointer-events:none;top:21%;bottom:22%;right:clamp(7px,2.1vw,30px);width:1px;background:linear-gradient(180deg,transparent,#a1cfff66 10%,#a1cfff66 90%,transparent)}
+.ng .ng-depth-rail i{position:absolute;top:calc(10% + 78% * var(--ng-depth,0));left:-1px;width:3px;height:20px;margin-top:-10px;background:#a5dbff;box-shadow:0 0 11px #66afff}
+@media(max-width:700px){.ng .ng-garage{inset:-8% -4% -13%;background-position:center 55%}.ng .ng-vehicle{--ng-fit:min(41svh,350px);width:min(95vw,680px,calc(var(--ng-fit) * var(--ng-aspect)))}.ng .ng-depth-rail{opacity:.55}.ng .ng-vehicle .ng-shadow{filter:blur(4px)}}
+@media(max-height:500px) and (orientation:landscape){.ng .ng-vehicle{--ng-fit:39svh}}
+@media(prefers-reduced-motion:reduce){.ng .ng-garage,.ng .ng-floor-light{transform:none;will-change:auto}.ng .ng-rail{transform:translateX(var(--shift,0%));will-change:auto}.ng .ng-depth-rail{display:none}}

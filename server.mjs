@@ -137,9 +137,21 @@ function publicPhotos(photos) {
     return pathname ? mediaUrl(pathname) : photo
   })
 }
+function normalizeShowroomCutout(candidate, photo) {
+  if (!candidate || !photo) return null
+  const sourcePath = pathnameFromPhoto(photo)
+  const sourceMatches = candidate.source === photo || (sourcePath && sourcePath === pathnameFromPhoto(candidate.source))
+  const cutPath = pathnameFromPhoto(candidate.url)
+  const width = Number(candidate.width), height = Number(candidate.height)
+  if (!sourceMatches || !cutPath || !/^vehicles\/showroom\/[0-9a-f-]{36}\.(?:webp|png)$/.test(cutPath)
+    || !Number.isInteger(width) || !Number.isInteger(height) || width<40 || height<30 || width>1200 || height>1200) return null
+  return { source: sourcePath ? mediaUrl(sourcePath) : photo, url: mediaUrl(cutPath), width, height }
+}
 function publicVehicle(vehicle) {
   const photos = publicPhotos(vehicle.photos)
-  return { ...vehicle, photos, featuredPhoto: photos[0] || '' }
+  const {showroomCutout: storedCutout, ...rest} = vehicle
+  const showroomCutout = normalizeShowroomCutout(storedCutout, photos[0])
+  return { ...rest, photos, featuredPhoto: photos[0] || '', ...(showroomCutout ? { showroomCutout } : {}) }
 }
 function publicStore(store) {
   return { settings: store.settings, vehicles: store.vehicles.filter(v => v && v.active !== false && !isArchived(v)).map(publicVehicle) }
@@ -439,7 +451,9 @@ app.post('/api/uploads', auth, async (req, res) => {
   }
   try {
     const ext = match[1].split('/')[1].replace('jpeg', 'jpg')
-    const pathname = `vehicles/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`
+    const showroom = req.body?.purpose === 'showroom'
+    if (showroom && !['webp','png'].includes(ext)) return res.status(400).json({message:'Photo de showroom transparente requise.'})
+    const pathname = `vehicles/${showroom?'showroom':new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`
     const blob = await put(pathname, raw, blobOptions('private', { addRandomSuffix: false, contentType: match[1] }))
     res.status(201).json({ pathname: blob.pathname, url: mediaUrl(blob.pathname), size: raw.length, type: match[1], storage: 'blob' })
   } catch (error) {
@@ -454,7 +468,7 @@ app.delete('/api/uploads', auth, async (req, res) => {
   if (!pathname) return res.status(400).json({ message: 'Photo YNR introuvable' })
   try {
     const store = await readStore()
-    const used = store.vehicles.some(vehicle => [...(vehicle.photos || []), vehicle.featuredPhoto].some(photo => pathnameFromPhoto(photo) === pathname))
+    const used = store.vehicles.some(vehicle => [...(vehicle.photos || []), vehicle.featuredPhoto, vehicle.showroomCutout?.url].some(photo => pathnameFromPhoto(photo) === pathname))
     if (used) return res.status(409).json({ message: 'Cette photo est encore utilisée par un véhicule, même archivé.' })
     if (blobEnabled) await del(pathname, blobOptions('private'))
     res.sendStatus(204)
@@ -540,6 +554,7 @@ app.post('/api/vehicles', auth, async (req, res) => {
     const s = await readStore()
     const i = s.vehicles.findIndex(x => x.id === v.id)
     if (i >= 0 && isArchived(s.vehicles[i])) return res.status(409).json({ message: 'Restaurez ce véhicule depuis les archives avant de le modifier.' })
+    v.showroomCutout = normalizeShowroomCutout(b.showroomCutout, v.featuredPhoto) || normalizeShowroomCutout(i >= 0 ? s.vehicles[i].showroomCutout : null, v.featuredPhoto)
     const previousPhotos = i >= 0 && Array.isArray(s.vehicles[i].photos) ? s.vehicles[i].photos : []
     const retainedPaths = new Set(v.photos.map(pathnameFromPhoto).filter(Boolean))
     const requestedRemovedPaths = Array.isArray(b.removedPhotos) ? b.removedPhotos.map(pathnameFromPhoto).filter(Boolean) : []
@@ -572,6 +587,7 @@ app.patch('/api/vehicles/:id', auth, async (req, res) => {
     const oldPhotos = Array.isArray(v.photos) ? v.photos : []
     Object.assign(v, { name: clean(req.body.name, 120) || v.name, category: clean(req.body.category, 100) || v.category, price: Number(req.body.price ?? v.price) || 0, deposit: Number(req.body.deposit ?? v.deposit) || 0, pricing: normalizePricing(req.body.pricing ?? v.pricing, Number(req.body.price ?? v.price) || 0), description: clean(req.body.description, 2000), photos: Array.isArray(req.body.photos) ? req.body.photos.map(x => clean(x, 100 * 1024 * 1024)).filter(Boolean).slice(0, 8) : oldPhotos, featuredPhoto: clean(req.body.featuredPhoto, 100 * 1024 * 1024) || v.featuredPhoto || '', active: req.body.active !== undefined ? Boolean(req.body.active) : v.active, featured: req.body.featured !== undefined ? Boolean(req.body.featured) : Boolean(v.featured), visiblePrices: req.body.visiblePrices && typeof req.body.visiblePrices === 'object' ? normalizeVisiblePrices(req.body.visiblePrices) : normalizeVisiblePrices(v.visiblePrices), updatedAt: new Date().toISOString() })
     v.featuredPhoto = v.photos[0] || ''
+    v.showroomCutout = normalizeShowroomCutout(req.body.showroomCutout, v.featuredPhoto) || normalizeShowroomCutout(v.showroomCutout, v.featuredPhoto)
     const retainedPaths = new Set(v.photos.map(pathnameFromPhoto).filter(Boolean))
     const removed = [...new Set(oldPhotos.map(pathnameFromPhoto).filter(Boolean))].filter(pathname => !retainedPaths.has(pathname))
     await writeStore(s)
