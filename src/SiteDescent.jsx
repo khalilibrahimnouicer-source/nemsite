@@ -14,18 +14,30 @@ export function DescentBackdrop(){
   useEffect(()=>{
     const root=scene.current?.closest('.yd-home')
     if(!root)return
-    let frame=0,last=-1,chapters=[]
+    let frame=0,last=-1,dirty=true,chapters=[],beats=[],vh=0,rootTop=0,total=1,lastProgress=-999
     const mq=matchMedia('(prefers-reduced-motion: reduce)')
-    const sync=()=>{chapters=stops.map(([id])=>root.querySelector('#'+id));schedule()}
+    function measure(){
+      vh=innerHeight;const y=scrollY
+      rootTop=root.getBoundingClientRect().top+y;total=Math.max(1,root.scrollHeight-vh)
+      chapters=stops.map(([id])=>{const el=root.querySelector('#'+id);return el?el.getBoundingClientRect().top+y:Infinity})
+      beats=[...root.querySelectorAll('[data-yd-beat]')].map(node=>{
+        const box=node.getBoundingClientRect()
+        const previous=parseFloat(node.style.getPropertyValue('--yd-beat'))||0
+        return {node,top:box.top+y-(mq.matches?0:previous),height:box.height}
+      })
+      dirty=false;lastProgress=-999
+    }
     function draw(){
       frame=0
-      const vh=innerHeight
+      if(dirty)measure()
+      const y=scrollY
       let i=0
-      chapters.forEach((s,j)=>{if(s&&s.getBoundingClientRect().top<=vh*.46)i=j})
+      chapters.forEach((top,j)=>{if(top<=y+vh*.46)i=j})
       if(i!==last){last=i;setChapter(i)}
       if(mq.matches)return
-      const total=Math.max(1,root.scrollHeight-vh)
-      const g=clamp(-root.getBoundingClientRect().top/total)
+      const g=clamp((y-rootTop)/total)
+      if(Math.abs(g-lastProgress)<.0001)return
+      lastProgress=g
       const eased=.48*g+.52*(1-(1-g)**2)
       const vars=scene.current?.style
       if(!vars)return
@@ -34,21 +46,20 @@ export function DescentBackdrop(){
       vars.setProperty('--yd-zoom',(1+eased*.22).toFixed(4))
       vars.setProperty('--yd-travel',g.toFixed(5))
       vars.setProperty('--yd-depth',eased.toFixed(5))
-      for(const node of root.querySelectorAll('[data-yd-beat]')){
-        const box=node.getBoundingClientRect()
-        if(box.bottom< -vh||box.top>2*vh)continue
-        const local=clamp((vh-box.top)/(vh+Math.min(vh,box.height)))
+      if(innerWidth>=900)for(const {node,top,height} of beats){
+        if(top+height<y-vh||top>y+2*vh)continue
+        const local=clamp((y+vh-top)/(vh+Math.min(vh,height)))
         node.style.setProperty('--yd-beat',((.52-local)*39).toFixed(2)+'px')
       }
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
-    sync()
-    const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'))sync()})
-    observer.observe(root,{childList:true,subtree:true})
-    addEventListener('scroll',schedule,{passive:true})
-    addEventListener('resize',schedule,{passive:true})
-    mq.addEventListener('change',schedule)
-    return()=>{observer.disconnect();removeEventListener('scroll',schedule);removeEventListener('resize',schedule);mq.removeEventListener('change',schedule);cancelAnimationFrame(frame)}
+    function reflow(){dirty=true;schedule()}
+    const observer=new ResizeObserver(reflow)
+    observer.observe(root);observer.observe(root.querySelector('main')||root)
+    const mutations=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===root.querySelector('main')))reflow()})
+    mutations.observe(root.querySelector('main')||root,{childList:true})
+    reflow();addEventListener('scroll',schedule,{passive:true});addEventListener('resize',reflow,{passive:true});mq.addEventListener('change',reflow)
+    return()=>{observer.disconnect();mutations.disconnect();removeEventListener('scroll',schedule);removeEventListener('resize',reflow);mq.removeEventListener('change',reflow);cancelAnimationFrame(frame)}
   },[])
   return <><div ref={scene} className="yd-world">
     <div className="yd-world-photo" aria-hidden="true"/>

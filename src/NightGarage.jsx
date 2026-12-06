@@ -11,41 +11,43 @@ const clamp=x=>Math.max(0,Math.min(1,x))
 
 export default function NightGarage({vehicles,formatPricing,isPriceVisible,onReserve}){
   const section=useRef(null), rail=useRef(null), stage=useRef(null), current=useRef(0)
-  const [active,setActive]=useState(0), [reduced,setReduced]=useState(false)
+  const [active,setActive]=useState(0), [reduced,setReduced]=useState(false), [reflections,setReflections]=useState(()=>matchMedia('(min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference)').matches)
   const [bad,setBad]=useState({})
   const count=vehicles.length, vehicle=vehicles[active] || vehicles[0]
   useEffect(()=>{
-    const mq=matchMedia('(prefers-reduced-motion: reduce)')
-    const sync=()=>setReduced(mq.matches)
-    sync();mq.addEventListener('change',sync);return()=>mq.removeEventListener('change',sync)
+    const mq=matchMedia('(prefers-reduced-motion: reduce)'), rq=matchMedia('(min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference)')
+    const sync=()=>{setReduced(mq.matches);setReflections(rq.matches)}
+    sync();mq.addEventListener('change',sync);rq.addEventListener('change',sync)
+    return()=>{mq.removeEventListener('change',sync);rq.removeEventListener('change',sync)}
   },[])
   useEffect(()=>{
-    let frame=0
-    const draw=()=>{
+    const wrap=section.current,sticky=stage.current,track=rail.current
+    if(!wrap||!sticky||!track)return
+    let frame=0, needsMeasure=true, span=0, start=0, height=0, last=-999
+    function draw(){
       frame=0
-      if(!section.current||!stage.current||!rail.current)return
-      if(reduced){rail.current.style.setProperty('--shift',-current.current*100+'%');return}
-      const span=section.current.offsetHeight-stage.current.offsetHeight
+      if(reduced){track.style.setProperty('--shift',-current.current*100+'%');return}
+      if(needsMeasure){
+        height=sticky.offsetHeight
+        span=wrap.offsetHeight-height
+        start=wrap.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(sticky).top)||0)
+        needsMeasure=false
+      }
       if(span<=0)return
-      const start=parseFloat(getComputedStyle(stage.current).top)||0
-      const progress=clamp((start-section.current.getBoundingClientRect().top)/span)
-      const v=progress*(count-1)
-      // Move the scene up as the viewer descends. Foreground, car and architecture
-      // rise at different speeds, preserving the original photo and the native scroll.
-      const depth=.64*progress+.36*(1-(1-progress)**3)
-      const h=stage.current.offsetHeight
-      rail.current.style.setProperty('--shift',-v*100+'%')
-      const st=stage.current.style
-      st.setProperty('--ng-wall-rise',(-depth*h*.087).toFixed(2)+'px')
-      st.setProperty('--ng-floor-rise',(-depth*h*.128).toFixed(2)+'px')
-      st.setProperty('--ng-car-rise',(-depth*h*.061).toFixed(2)+'px')
-      st.setProperty('--ng-zoom',(1+depth*.11).toFixed(4))
-      st.setProperty('--ng-depth',depth.toFixed(4))
+      const progress=clamp((scrollY-start)/span)
+      if(Math.abs(progress-last)<.00015)return
+      last=progress
+      const v=progress*(count-1),depth=.64*progress+.36*(1-(1-progress)**3)
+      // Scroll uses cached bounds. Geometry is measured only on layout changes.
+      track.style.setProperty('--shift',(-v*100).toFixed(3)+'%')
+      sticky.style.setProperty('--ng-car-rise',(-depth*height*.061).toFixed(2)+'px')
       const next=Math.round(v);if(next!==current.current){current.current=next;setActive(next)}
     }
     const tick=()=>{if(!frame)frame=requestAnimationFrame(draw)}
-    draw();window.addEventListener('scroll',tick,{passive:true});window.addEventListener('resize',tick,{passive:true})
-    return()=>{window.removeEventListener('scroll',tick);window.removeEventListener('resize',tick);if(frame)cancelAnimationFrame(frame)}
+    const measure=()=>{needsMeasure=true;last=-999;tick()}
+    const observer=new ResizeObserver(measure);observer.observe(wrap);observer.observe(sticky)
+    draw();window.addEventListener('scroll',tick,{passive:true});window.addEventListener('resize',measure,{passive:true})
+    return()=>{observer.disconnect();window.removeEventListener('scroll',tick);window.removeEventListener('resize',measure);if(frame)cancelAnimationFrame(frame)}
   },[count,reduced])
   function move(i){
     const target=Math.max(0,Math.min(i,count-1))
@@ -70,13 +72,13 @@ export default function NightGarage({vehicles,formatPricing,isPriceVisible,onRes
           const aspect=auto?Math.max(.7,Math.min(4,auto.width/auto.height)):hand?1250/(cutHeights[index]||568):1.55
           const [front,rear,rearDepth]=auto?[47,88,89]:contacts[index]||contacts[6]
           const composition={'--ng-aspect':aspect,'--contact-front':front+'%','--contact-rear':rear+'%','--contact-depth':rearDepth+'%','--car-grade':index===4?.87:.95}
-          return <div key={v.id} className="ng-slide">{photo&&<div className={'ng-vehicle'+(cut?' ng-blended':'')} style={composition}>
+          return <div key={v.id} className="ng-slide">{photo&&Math.abs(i-active)<=1&&<div className={'ng-vehicle'+(cut?' ng-blended':'')} style={composition}>
             {cut&&<>
               <i className="ng-shadow"/>
               <i className="ng-contact ng-contact-front"/><i className="ng-contact ng-contact-rear"/>
-              <img className="ng-reflection" src={photo} alt="" decoding="async" loading={i<2?'eager':'lazy'}/>
+              {reflections&&<img className="ng-reflection" src={photo} alt="" decoding="async" loading="eager"/>}
             </>}
-            <img className={cut?'ng-car':'ng-car ng-original'} src={photo} alt="" decoding="async" loading={i<2?'eager':'lazy'} fetchPriority={i===0?'high':'auto'} onError={()=>cut&&setBad(x=>({...x,[v.id]:true}))}/>
+            <img className={cut?'ng-car':'ng-car ng-original'} src={photo} alt="" decoding="async" loading="eager" fetchPriority={i===0?'high':'auto'} onError={()=>cut&&setBad(x=>({...x,[v.id]:true}))}/>
           </div>}</div>
         })}
       </div>

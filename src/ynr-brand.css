@@ -60,3 +60,16 @@ body :is(.yd-primary,.ng-link,.ng-skip,.yv-primary,.yn-cart-fab,.yv-photo-arrow,
 @media(max-width:660px){.yd-home .ng-head h1.ynr-wordmark{font-size:clamp(3.9rem,17vw,6.2rem)}.yd-home .ng-head h1.ynr-wordmark small{font-size:.22em}.yd-home .ng-head .yd-subtitle{margin-top:12px}.yd-home .ng .ng-skip,.yd-home .ng .ng-link{letter-spacing:0}}
 @media(max-height:500px) and (orientation:landscape){.yd-home .ng-head h1.ynr-wordmark{font-size:clamp(2.7rem,8vw,5rem)}.yd-home .ng-head .yd-subtitle{margin-top:9px}}
 @media(prefers-reduced-motion:reduce){.yd-home :is(button,a),.yv-page :is(button,a){transition:none!important}}
+/* Mobile Safari: keep the panorama and the car track GPU-friendly during a swipe. */
+@media(max-width:899px),(hover:none),(pointer:coarse){
+  .yd-home.public>header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#070e1a}
+  .yd-home .yd-world-photo{filter:none;transform:translate3d(0,calc(var(--yd-camera,0px) - clamp(38px,7vh,66px)),0)}
+  .yd-home .yd-world-shade{opacity:.5}
+  .yd-home .yd-architecture,.yd-home .yd-world-light,.yd-home .ng-floor-light,.yd-home .ng-reflection{display:none}
+  .yd-home [data-yd-beat]{transform:none}
+  .yd-home .ng .ng-blended .ng-car,.yd-home .ng .ng-blended .ng-shadow,.yd-home .ng-contact{filter:none}
+  .yd-home .ng .ng-blended .ng-shadow{opacity:.84}
+  .yd-home .yd-car,.yd-home .yd-fleet-visual{box-shadow:none}
+  .yd-home .cart-fab,.cart-fab.yn-cart-fab{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){.yd-home .yd-world-photo{transform:translateY(calc(-1 * clamp(38px,7vh,66px)))}}
