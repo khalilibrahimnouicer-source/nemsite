@@ -86,3 +86,21 @@
 .yn-doc-total .yn-doc-error{flex-basis:100%}
 .yn-submit-status{min-height:0;margin:0;font-size:12px;color:var(--text)}
 .yn-submit-status:empty{margin:0;height:0}
+
+/* The reservation dialog is light, regardless of the storefront palette. */
+.yn-request-modal .documents-upload {
+  --panel:#fff;--panel2:#f6f8fb;--text:#111b26;--muted:#465769;--line:#cbd5df;
+  margin:0;padding:14px;color:var(--text);color-scheme:light;
+}
+.yn-request-modal .documents-upload h3 {
+  margin:0;font-size:16px;line-height:1.35;color:var(--text);
+}
+.yn-request-modal .yn-doc-title,.yn-request-modal .yn-doc-total {color:var(--text)}
+.yn-request-modal .yn-doc-filename svg {color:#137342}
+.yn-request-modal .documents-upload .yn-doc-error,.yn-request-modal .form-error {color:#9e2525}
+.yn-request-modal .documents-upload .yn-doc-picker:focus-within,
+.yn-request-modal .documents-upload .yn-doc-remove:focus-visible {outline-color:#145ccb}
+.yn-request-modal .yn-submit-status {color:#465769}
+.yn-request-modal .wide-btn:disabled {
+  background:#e1e7ee;color:#43546a;opacity:1;cursor:not-allowed;
+}

@@ -99,7 +99,7 @@ export default function ReservationForm({vehicles,api,renderPrices,onClose,onSen
   }
 
   return <MotionDialog variant="order" titleId="request-title" onClose={onClose} busy={busy}>{dismiss =>
-    <form className="modal" onSubmit={submit} onChange={() => {key.current=''}}>
+    <form className="modal yn-request-modal" onSubmit={submit} onChange={() => {key.current=''}}>
       <button type="button" className="close" aria-label="Fermer la demande" disabled={busy} onClick={dismiss}><X/></button>
       <p className="eyebrow">DEMANDE DE RÉSERVATION</p>
       <h2 id="request-title">{grouped ? 'Réserver '+vehicles.length+' véhicules' : vehicles[0].name}</h2>
@@ -114,8 +114,8 @@ export default function ReservationForm({vehicles,api,renderPrices,onClose,onSen
           <label>Date de retour<input name="end" type="date" required min={start||undefined}/></label>
           <label className="wide">Message<textarea name="message" rows="3" maxLength={2000}/></label>
         </div>
-        <fieldset className="documents-upload wide" aria-describedby="yn-documents-help yn-documents-total">
-          <legend>Justificatifs</legend>
+        <div className="documents-upload wide" role="group" aria-labelledby="yn-documents-title" aria-describedby="yn-documents-help yn-documents-total">
+          <h3 id="yn-documents-title">Justificatifs</h3>
           <p id="yn-documents-help">PDF, JPEG, PNG ou WEBP. 3 Mo maximum pour les trois fichiers. Ils ne sont envoyés qu’avec la demande.</p>
           {documentTypes.map(([type,label]) => {
             const file = selected[type]
@@ -151,7 +151,7 @@ export default function ReservationForm({vehicles,api,renderPrices,onClose,onSen
             <span>{readyCount} sur 3 justificatifs prêts</span><span>{total ? formatSize(total) : '0 Ko'} / 3 Mo</span>
             {overLimit && <p className="yn-doc-error">Les fichiers dépassent 3 Mo au total. Remplacez-en un par une version plus légère.</p>}
           </div>
-        </fieldset>
+        </div>
       </fieldset>
       {error&&<p className="form-error" role="alert">{error}</p>}
       <p className="yn-submit-status" role="status">{stage}</p>
