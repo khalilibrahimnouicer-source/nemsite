@@ -67,3 +67,22 @@
 .admin-actions button.archive-danger:not(:disabled):hover{border-color:#cc4545;background:#ffe6e6}
 @media(max-width:800px){.admin-cars article{grid-template-columns:minmax(100px,150px) minmax(0,1fr);gap:12px}.admin-cars article .admin-actions{grid-column:1/-1;justify-content:flex-end}.admin-actions button.archive-soft,.admin-actions button.archive-restore,.admin-actions button.archive-danger{white-space:normal}}
 @media(max-width:500px){.admin-cars article{grid-template-columns:100px minmax(0,1fr)}.admin-actions button.archive-soft,.admin-actions button.archive-restore,.admin-actions button.archive-danger{flex:1 1 auto}.archive-explain{font-size:11px}}
+
+/* Reservation attachments: filenames, file issues and total remain visible on phones. */
+.documents-upload,.yn-doc-row,.yn-doc-actions,.yn-doc-feedback{min-width:0}
+.yn-doc-row{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.yn-doc-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.yn-doc-actions{display:flex;flex-wrap:wrap;gap:8px}
+.documents-upload .yn-doc-picker,.documents-upload .yn-doc-remove{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.documents-upload .yn-doc-picker:focus-within,.documents-upload .yn-doc-remove:focus-visible{outline:2px solid #6ab3ff;outline-offset:2px}
+.documents-upload .yn-doc-picker input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.documents-upload .yn-doc-remove:disabled,.documents-upload .yn-doc-picker:has(input:disabled){opacity:.6;cursor:not-allowed}
+.documents-upload .yn-doc-filename{display:flex;gap:6px;align-items:flex-start;color:var(--text);min-width:0}
+.yn-doc-filename svg{flex:none;color:#63e1a1}
+.yn-doc-filename span{min-width:0;overflow-wrap:anywhere}
+.yn-doc-filename small{margin-left:auto;white-space:nowrap;flex:none}
+.yn-doc-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;border-top:1px solid var(--line);padding-top:10px;font-size:12px}
+.documents-upload .yn-doc-error{color:#ffb5b5;margin-top:3px}
+.yn-doc-total .yn-doc-error{flex-basis:100%}
+.yn-submit-status{min-height:0;margin:0;font-size:12px;color:var(--text)}
+.yn-submit-status:empty{margin:0;height:0}
